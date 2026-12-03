@@ -120,6 +120,23 @@ One rule is applied rather than denied: every `git commit` an agent runs gets
 (`pc-commit-coauthor`), so agent commits stay identifiable however the message
 was written.
 
+The people the work is for can share the credit. Each entry, written as
+`Name <email>`, gets its own `Co-Authored-By` trailer after the opencode one:
+
+- `PC_COMMIT_COAUTHORS` in the environment, entries separated by `;` or a new
+  line. A CI workflow sets it from the issue it works on.
+- `commit.coAuthors`, a list, in `.opencode/harness.json` (everyone in the
+  repository) or `.opencode/harness.user.json` (only you, gitignored).
+
+```json
+{ "commit": { "coAuthors": ["Ada Lovelace <1234+ada@users.noreply.github.com>"] } }
+```
+
+Use the GitHub noreply address (`<id>+<login>@users.noreply.github.com`) so the
+commit links to the account even when the person's email is private. An entry
+containing `"`, `` ` ``, `$` or `\` is ignored, because it would reach the shell.
+OpenCode reads the list when it starts; restart it after changing the files.
+
 The platform rule applies only to a repository with a platform contract, `.platform/contract.yml` or the legacy `.copier-answers.yml` plus `.platform/manifest`. `check-diff` enforces the same rule on the diff, and lets a template sync through when the contract's `sync.marker` file changes in the same diff.
 
 Each guard fails open on its own bug: a guard that breaks the session it is
