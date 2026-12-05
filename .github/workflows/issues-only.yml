@@ -1,0 +1,34 @@
+name: Issues only
+
+# This repository takes issues, not pull requests. A pull request from a person is closed
+# right away, with a note that asks for an issue. Pull requests from bots (Dependabot and
+# the agent bots) stay open. The job checks out nothing and runs no code of the pull request.
+
+on:
+  pull_request_target:
+    types: [opened, reopened]
+
+permissions:
+  pull-requests: write
+  issues: write
+
+jobs:
+  close:
+    if: github.event.pull_request.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Close the pull request with a note
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          SERVER_URL: ${{ github.server_url }}
+        run: |
+          cat > note.md <<NOTE
+          Thank you for this pull request. This repository does not take pull requests, so it was closed automatically.
+
+          Please open an issue instead: ${SERVER_URL}/${GH_REPO}/issues/new
+
+          Say what the problem or the idea is and why it matters. If you can, add a step-by-step plan of the change. Our team will pick it up and make the change.
+          NOTE
+          gh pr close "$PR_NUMBER" --comment "$(cat note.md)"
