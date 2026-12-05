@@ -3,9 +3,12 @@ name: Issues only
 # This repository takes issues, not pull requests. A pull request from a person is closed
 # right away, with a note that asks for an issue. Pull requests from bots (Dependabot and
 # the agent bots) stay open. The job checks out nothing and runs no code of the pull request.
+# It uses pull_request, not pull_request_target, which GitHub blocks on public repositories.
+# Only collaborators can open a pull request here, so the token can write. A pull request
+# from a fork gets a read-only token and stays open: close it by hand.
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened]
 
 permissions:
